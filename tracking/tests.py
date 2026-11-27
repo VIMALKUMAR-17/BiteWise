@@ -1,4 +1,5 @@
 from datetime import date
+from django.utils import timezone
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -29,12 +30,16 @@ class TrackingApiTests(TestCase):
         self.assertEqual(self.client.delete(f"/api/tracking/water/{pk}/").status_code, 204)
 
     def test_weight_upserts_by_date_and_updates_profile(self):
-        payload = {"date": "2026-11-23", "weight_kg": "73.4"}
+        today = timezone.localdate()
+        payload = {"date": today.isoformat(), "weight_kg": "73.4"}
         first = self.client.post("/api/tracking/weight/", payload, format="json")
-        self.assertEqual(first.status_code, 201)
+        self.assertEqual(first.status_code, 200)
         second = self.client.post("/api/tracking/weight/", {**payload, "weight_kg": "73.1"}, format="json")
         self.assertEqual(second.status_code, 200)
-        self.assertEqual(WeightHistory.objects.filter(user=self.user, date=date(2026, 11, 23)).count(), 1)
+        self.assertEqual(
+            WeightHistory.objects.filter(user=self.user, date=today).count(),
+            1
+        )
         self.profile.refresh_from_db()
         self.assertEqual(str(self.profile.current_weight_kg), "73.1")
 

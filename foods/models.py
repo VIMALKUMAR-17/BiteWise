@@ -1,5 +1,6 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from decimal import Decimal
 
 
 class Food(models.Model):
@@ -20,7 +21,7 @@ class Food(models.Model):
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.OTHER, db_index=True)
     brand = models.CharField(max_length=120, blank=True)
     description = models.CharField(max_length=255, blank=True)
-    serving_size_g = models.DecimalField(max_digits=7, decimal_places=2, default=100, validators=[MinValueValidator(0.01)])
+    serving_size_g = models.DecimalField(max_digits=7, decimal_places=2, default=100, validators=[MinValueValidator(Decimal("0.01"))])
     calories_kcal = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])
     protein_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     carbohydrates_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])

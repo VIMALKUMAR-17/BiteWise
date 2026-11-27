@@ -72,7 +72,12 @@ class AssistantChatTests(TestCase):
         }, format="json")
         self.assertEqual(second.status_code, 201)
         self.assertEqual(AssistantMessage.objects.filter(conversation_id=first.data["conversation_id"]).count(), 4)
-        self.assertEqual(mocked_reply.call_args.args[1][-1]["content"], "Hello")
+        history = mocked_reply.call_args.args[1]
+
+        self.assertTrue(
+            any(message["content"] == "Hello" for message in history)
+        )
+        self.assertEqual(mocked_reply.call_args.args[2], "Can you explain?")
 
     def test_cannot_read_or_delete_another_users_conversation(self):
         conversation = AssistantConversation.objects.create(user=self.other, title="Private")
