@@ -1,310 +1,153 @@
-\# BiteWise – Nutrition \& Fitness Tracking Backend
+# BiteWise – Nutrition & Fitness Tracking Backend
 
+A RESTful backend application built using Python, Django, and Django REST Framework. BiteWise helps users manage nutrition, track meals, monitor fitness progress, and manage daily nutrition goals.
 
+## Features
 
-A RESTful backend application built using Python, Django, and Django REST Framework. BiteWise is designed to help users manage their nutrition, track meals, monitor fitness progress, and understand their daily health-related goals.
+- **Authentication:** User registration, login, logout, and JWT authentication.
+- **Profiles:** Manage user profile information.
+- **Food Management:** Browse, search, filter, and retrieve food information.
+- **Nutrition Calculator:** Calculate calories, protein, carbohydrates, fat, and fiber based on food quantity.
+- **Meal Tracking:** Create, retrieve, and manage meals and food entries.
+- **Tracking:** Record and monitor health and fitness data.
+- **Analytics:** Access nutrition summaries, statistics, and progress information.
+- **Assistant:** Nutrition assistance functionality.
 
+## Technology Stack
 
+- Python
+- Django
+- Django REST Framework
+- JWT Authentication
+- Database configured through environment variables
+- PowerShell for API testing
 
-\## Features
-
-
-
-\- \*\*Authentication:\*\* User registration, login, logout, and JWT authentication.
-
-\- \*\*Profiles:\*\* Manage user profile information.
-
-\- \*\*Food Management:\*\* Browse, search, filter, and retrieve food information.
-
-\- \*\*Nutrition Calculator:\*\* Calculate calories, protein, carbohydrates, fat, and fiber based on food quantity.
-
-\- \*\*Meal Tracking:\*\* Create, retrieve, and manage meals and food entries.
-
-\- \*\*Tracking:\*\* Record and monitor daily health and fitness data.
-
-\- \*\*Analytics:\*\* Access nutrition summaries, statistics, and progress information.
-
-\- \*\*Assistant:\*\* Nutrition assistance functionality.
-
-
-
-\## Technology Stack
-
-
-
-\- Python
-
-\- Django
-
-\- Django REST Framework
-
-\- JWT Authentication
-
-\- Database configured through environment variables
-
-\- PowerShell API testing
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 backend/
-
-├── accounts/       # Authentication
-
-├── analytics/      # Analytics and reports
-
-├── assistant/      # Assistant functionality
-
-├── config/         # Django project configuration
-
-├── foods/          # Food catalog and nutrition
-
-├── meals/          # Meal management
-
-├── profiles/       # User profiles
-
-├── tracking/       # Health and fitness tracking
-
-├── .env.example    # Environment variable template
-
+├── accounts/
+├── analytics/
+├── assistant/
+├── config/
+├── foods/
+├── meals/
+├── profiles/
+├── tracking/
+├── .env.example
+├── .gitignore
 ├── manage.py
-
 ├── requirements.txt
-
 └── README.md
-
 ```
 
+## Installation
 
-
-\## Installation
-
-
-
-\### 1. Clone the repository
-
-
+### 1. Clone the repository
 
 ```bash
-
-git clone https://github.com/VIMALKUMAR-17/BiteWise-Backend.git
-
-cd BiteWise-Backend
-
+git clone https://github.com/VIMALKUMAR-17/BiteWise.git
+cd BiteWise/backend
 ```
 
-
-
-\### 2. Create a virtual environment
-
-
+### 2. Create a virtual environment
 
 ```bash
-
 python -m venv venv
-
 ```
 
-
-
-\### 3. Activate the environment
-
-
+### 3. Activate the environment
 
 Windows PowerShell:
 
-
-
 ```powershell
-
-.\\venv\\Scripts\\Activate.ps1
-
+.\venv\Scripts\Activate.ps1
 ```
 
-
-
-\### 4. Install dependencies
-
-
+### 4. Install dependencies
 
 ```bash
-
 pip install -r requirements.txt
-
 ```
 
+### 5. Configure environment variables
 
+Copy `.env.example` to `.env` and configure your own local environment values.
 
-\### 5. Configure environment variables
+Never commit your actual `.env` file, passwords, API keys, or secret credentials.
 
-
-
-Copy `.env.example` to `.env` and update the values for your local environment.
-
-
-
-Never commit your real `.env` file or credentials.
-
-
-
-\### 6. Run migrations
-
-
+### 6. Run database migrations
 
 ```bash
-
 python manage.py migrate
-
 ```
 
-
-
-\### 7. Start the development server
-
-
+### 7. Start the development server
 
 ```bash
-
 python manage.py runserver
-
 ```
 
+**Development server:** http://127.0.0.1:8000/
 
-
-Server:
-
-
-
-`http://127.0.0.1:8000/`
-
-
-
-\## API Testing
-
-
+## API Testing
 
 API testing is performed using PowerShell and HTTP requests.
 
-
-
 Testing coverage includes:
 
+- Authentication and authorization
+- CRUD operations
+- Food search and category filtering
+- Pagination
+- Nutrition calculations
+- Request validation
+- Invalid input handling
+- Boundary value testing
+- Error handling
 
+## Example API Requests
 
-\- Authentication and authorization
-
-\- CRUD operations
-
-\- Food search and category filtering
-
-\- Pagination
-
-\- Nutrition calculations
-
-\- Request validation
-
-\- Invalid input handling
-
-\- Boundary value testing
-
-\- Error responses
-
-
-
-\## Example API Requests
-
-
-
-\### Get foods
-
-
+### Get foods
 
 ```http
-
 GET /api/foods/
-
 ```
 
-
-
-\### Search foods
-
-
+### Search foods
 
 ```http
-
 GET /api/foods/?q=chicken
-
 ```
 
-
-
-\### Filter foods
-
-
+### Filter foods
 
 ```http
-
 GET /api/foods/?category=fruits
-
 ```
 
-
-
-\### Calculate nutrition
-
-
+### Calculate nutrition
 
 ```http
-
 POST /api/foods/1/nutrition/
-
 Content-Type: application/json
-
 ```
-
-
 
 Request body:
 
-
-
 ```json
-
 {
-
-&#x20; "quantity\_g": 150
-
+  "quantity_g": 150
 }
-
 ```
 
-
-
-\## Project Status
-
-
+## Project Status
 
 Backend development and comprehensive API testing are in progress.
 
+## Author
 
+**Vimal Kumar**
 
-\## Author
-
-
-
-\*\*Vimal Kumar\*\*
-
-
-
-\- GitHub: https://github.com/VIMALKUMAR-17
-
-\- LinkedIn: https://www.linkedin.com/in/vimal-kumar-596346418/
-
-
-
+- GitHub: https://github.com/VIMALKUMAR-17
+- LinkedIn: https://www.linkedin.com/in/vimal-kumar-596346418/
