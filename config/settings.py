@@ -142,10 +142,24 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = (MAX_IMAGE_UPLOAD_MB + 1) * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = (MAX_IMAGE_UPLOAD_MB + 1) * 1024 * 1024
 
 # ---------------------------------------------------------------- AI provider (Gemini)
+
 AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini")
+
+# Gemini configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-2.5-flash")
-GEMINI_ASSISTANT_MODEL = os.getenv("GEMINI_ASSISTANT_MODEL", "gemini-2.5-flash")
+GEMINI_VISION_MODEL = os.getenv(
+    "GEMINI_VISION_MODEL", "gemini-2.5-flash"
+)
+GEMINI_ASSISTANT_MODEL = os.getenv(
+    "GEMINI_ASSISTANT_MODEL", "gemini-2.5-flash"
+)
+
+# Groq configuration
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_VISION_MODEL = os.getenv(
+    "GROQ_VISION_MODEL", "qwen/qwen3.8-27b"
+)
+
 
 # ---------------------------------------------------------------- Nutrition data
 USDA_API_KEY = os.getenv("USDA_API_KEY", "")
