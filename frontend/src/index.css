@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* BiteWise design tokens. Tailwind turns each --color-* into utilities,
+   e.g. bg-brand, text-forest, bg-ivory, border-accent. */
+@theme {
+  --color-brand: #16A34A;   /* Primary Emerald: fills, icons, large accents */
+  --color-forest: #14532D;  /* Forest Green: body text on light, buttons */
+  --color-deep: #064E3B;    /* Deep Green: headings, dark surfaces */
+  --color-ivory: #FAFAF5;   /* Warm Ivory: page background */
+  --color-accent: #F59E0B;  /* Accent Orange: highlights, warnings */
+  --color-surface: #FFFFFF; /* Card surface */
+  --color-muted: #2B593E;   /* Accessible muted green on light surfaces (>= 4.5:1) */
+  --color-line: #D4E1D7;    /* Subtle border/divider */
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background: var(--color-ivory);
+  color: var(--color-forest);
+  font-family: var(--font-sans);
+  caret-color: var(--color-deep);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-deep);
+  color: var(--color-ivory);
+}
+
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+
+/* The one animated moment: a scan line sweeping across the logo mark. */
+@keyframes scan-sweep {
+  0%   { transform: translateY(0);    opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(44px); opacity: 0; }
+}
+.scan-line { animation: scan-sweep 2.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line { animation: none; opacity: 0; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

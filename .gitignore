@@ -10,3 +10,17 @@ staticfiles/
 .coverage
 .idea/
 .vscode/
+# Frontend dependencies
+frontend/node_modules/
+
+# Frontend build output
+frontend/dist/
+
+# Frontend environment secrets
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Logs and caches
+frontend/npm-debug.log*
+frontend/.vite/
