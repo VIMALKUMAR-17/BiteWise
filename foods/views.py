@@ -1,13 +1,19 @@
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.pagination import PageNumberPagination
 
 from .models import Food
-from .serializers import FoodSerializer, NutritionCalculationSerializer
+from .serializers import (
+    FoodSerializer,
+    NutritionCalculationSerializer,
+    USDAFoodImportSerializer,
+    USDAFoodSearchQuerySerializer,
+)
+from .usda import USDAServiceError, import_usda_food, search_usda_foods
 
 
 class FoodPagination(PageNumberPagination):
@@ -61,3 +67,48 @@ class FoodNutritionView(APIView):
         serializer = NutritionCalculationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return Response(serializer.calculate(food))
+
+
+class USDAFoodSearchView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        raw_params = {
+            "q": request.query_params.get("q", ""),
+        }
+        if "page_size" in request.query_params and request.query_params.get("page_size") != "":
+            raw_params["page_size"] = request.query_params.get("page_size")
+
+        serializer = USDAFoodSearchQuerySerializer(data=raw_params)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            results = search_usda_foods(
+                serializer.validated_data["q"],
+                page_size=serializer.validated_data["page_size"],
+            )
+        except USDAServiceError as exc:
+            return Response({"detail": str(exc)}, status=exc.status_code)
+
+        return Response({"results": results})
+
+
+class USDAFoodImportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = USDAFoodImportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            food, created = import_usda_food(serializer.validated_data["source_id"])
+        except USDAServiceError as exc:
+            return Response({"detail": str(exc)}, status=exc.status_code)
+
+        return Response(
+            {
+                "food": FoodSerializer(food).data,
+                "created": created,
+            },
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )

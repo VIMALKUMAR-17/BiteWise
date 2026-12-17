@@ -27,3 +27,29 @@ class NutritionCalculationSerializer(serializers.Serializer):
         result["food_id"] = food.id
         result["food_name"] = food.name
         return result
+
+
+class USDAFoodSearchQuerySerializer(serializers.Serializer):
+    q = serializers.CharField(max_length=200, trim_whitespace=True)
+    page_size = serializers.IntegerField(required=False, default=6)
+
+    def validate_q(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Enter a search query.")
+        return cleaned
+
+    def validate_page_size(self, value):
+        return max(1, min(value, 25))
+
+
+class USDAFoodImportSerializer(serializers.Serializer):
+    source_id = serializers.CharField(max_length=20, trim_whitespace=True)
+
+    def validate_source_id(self, value):
+        cleaned = str(value).strip()
+        if not cleaned.isdigit() or int(cleaned) <= 0:
+            raise serializers.ValidationError(
+                "Enter a valid numeric USDA FDC source_id."
+            )
+        return str(int(cleaned))
