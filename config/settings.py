@@ -7,6 +7,7 @@ All secrets and environment-specific values come from environment variables
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlparse, unquote, parse_qs
 
 from dotenv import load_dotenv
 
@@ -56,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",  # must be above CommonMiddleware
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -83,18 +85,42 @@ TEMPLATES = [
     },
 ]
 
-# ---------------------------------------------------------------- Database (PostgreSQL)
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME", "bitewise_db"),
-        "USER": os.getenv("DB_USER", "bitewise_user"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+# ---------------------------------------------------------------- Database (PostgreSQL / Neon)
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+if DATABASE_URL and os.getenv("DJANGO_TESTING", "").lower() not in ("1", "true", "yes"):
+    parsed = urlparse(DATABASE_URL)
+    if parsed.scheme not in ("postgres", "postgresql"):
+        raise RuntimeError("DATABASE_URL must use PostgreSQL.")
+
+    query = parse_qs(parsed.query)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed.path.lstrip("/")),
+            "USER": unquote(parsed.username or ""),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": parsed.hostname or "",
+            "PORT": str(parsed.port or 5432),
+            "OPTIONS": {
+                "sslmode": query.get("sslmode", ["require"])[0],
+            },
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    # Local PostgreSQL fallback
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "bitewise_db"),
+            "USER": os.getenv("DB_USER", "bitewise_user"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
+    }
 
 # ---------------------------------------------------------------- Auth
 AUTH_USER_MODEL = "accounts.User"
@@ -171,8 +197,17 @@ TIME_ZONE = os.getenv("TIME_ZONE", "Asia/Kolkata")
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------- Production hardening

@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, LoaderCircle, TriangleAlert } from "lucide-react";
 
 const STATES = {
-  loading: { Icon: LoaderCircle, color: "text-forest/60", label: "Checking", spin: true },
+  loading: { Icon: LoaderCircle, color: "text-muted", label: "Checking", spin: true },
   ok: { Icon: CircleCheck, color: "text-brand", label: "Working" },
   warn: { Icon: TriangleAlert, color: "text-accent", label: "Needs setup" },
   error: { Icon: CircleX, color: "text-red-700", label: "Not working" },

@@ -76,6 +76,7 @@ test("register, finish onboarding, see saved profile, log out, log back in", asy
   expect(screen.getByText(/Your goal: lose weight/)).toBeTruthy();
 
   click("Log out");
+  click("Confirm log out");
   await heading("Log in");
   expect(tokenStore.getRefresh()).toBeNull();
 

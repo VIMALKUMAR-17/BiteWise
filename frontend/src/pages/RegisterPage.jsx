@@ -47,9 +47,10 @@ export default function RegisterPage() {
 
   return (
     <>
-      <h1 className="font-display text-3xl font-bold tracking-tight text-deep">Create your account</h1>
-      <p className="mt-2 text-forest">It takes about a minute. Next you will set your goals.</p>
-      <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-5">
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Get started</p>
+      <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-deep">Create your account</h1>
+      <p className="mt-2 text-sm text-forest">It takes about a minute. Next you will calibrate your personal goals.</p>
+      <form onSubmit={onSubmit} noValidate className="mt-7 grid gap-5">
         <Alert>{message}</Alert>
         <Field label="Full name" autoComplete="name" value={form.full_name} onChange={set("full_name")} error={errors.full_name} />
         <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />

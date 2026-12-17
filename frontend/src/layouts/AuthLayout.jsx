@@ -1,33 +1,52 @@
-import { Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import { Logo, LogoMark } from "../components/Logo";
 
-/** Split screen for login and register: brand panel on the left (large screens), form on the right. */
+/** Split screen for login and register: brand showcase panel on desktop, clean form column on right. */
 export default function AuthLayout() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[5fr_6fr]">
-      <aside className="relative hidden overflow-hidden bg-deep p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <Logo tone="light" size={40} />
-        <svg aria-hidden="true" viewBox="0 0 400 400" className="pointer-events-none absolute -right-24 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 text-white/10">
-          <g fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round">
-            <path d="M40 120V60a20 20 0 0 1 20-20h60M280 40h60a20 20 0 0 1 20 20v60M360 280v60a20 20 0 0 1-20 20h-60M120 360H60a20 20 0 0 1-20-20v-60" />
-            <circle cx="200" cy="200" r="90" />
-            <circle cx="200" cy="200" r="55" />
-          </g>
-        </svg>
-        <div className="relative max-w-md">
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tight">Photograph your plate. Know what is in it.</h2>
-          <p className="mt-4 text-lg text-white/85">
-            BiteWise names each food, estimates the portion, and adds up your nutrition. You review every number before it is saved.
-          </p>
-        </div>
-        <p className="relative text-sm text-white/70">Estimates from photos are approximate. Always check before you save.</p>
-      </aside>
-      <main className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <LogoMark size={44} />
-            <span className="font-display text-2xl font-bold text-deep">BiteWise</span>
+    <div className="grid min-h-screen bg-ivory lg:grid-cols-[5fr_6fr]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ivory focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-deep focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <aside className="relative hidden overflow-hidden bg-deep p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
+        <Link to="/" aria-label="BiteWise home" className="relative inline-flex self-start rounded-xl">
+          <Logo tone="light" size={40} />
+        </Link>
+
+        <div className="relative my-8 max-w-md space-y-6">
+          <div className="overflow-hidden rounded-3xl border border-white/15 bg-white/8 p-2.5 shadow-2xl backdrop-blur-xs">
+            <img
+              src="/images/hero-meal.jpg"
+              alt="Fresh harvest bowl with roasted vegetables, grains, and avocado slices"
+              className="aspect-[16/10] w-full rounded-2xl object-cover"
+            />
           </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
+              Human-verified nutrition
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
+              Photograph your plate. Know what is in it.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-sage">
+              BiteWise names each food, estimates the portion, and adds up your nutrition. You review every number before it is saved.
+            </p>
+          </div>
+        </div>
+
+        <p className="relative text-sm text-sage/85">
+          Estimates from photos are approximate. Always check before you save.
+        </p>
+      </aside>
+      <main id="main-content" tabIndex={-1} className="flex items-center justify-center bg-ivory px-5 py-10 outline-none">
+        <div className="w-full max-w-md rounded-3xl border border-sage bg-white p-6 shadow-xs sm:p-8">
+          <Link to="/" aria-label="BiteWise home" className="mb-7 inline-flex items-center gap-3 rounded-xl lg:hidden">
+            <LogoMark size={40} />
+            <span className="font-display text-2xl font-bold text-deep">BiteWise</span>
+          </Link>
           <Outlet />
         </div>
       </main>

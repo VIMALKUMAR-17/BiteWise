@@ -1,460 +1,1024 @@
-
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowDown,
   ArrowRight,
   BookOpen,
   Camera,
   Check,
-  ChevronRight,
-  Leaf,
+  Droplets,
   Menu,
+  Scale,
   ScanLine,
+  ShieldCheck,
   Sparkles,
+  Utensils,
   X,
 } from "lucide-react";
-import { Logo, LogoMark } from "../components/Logo";
+import { Logo } from "../components/Logo";
 
-const ingredients = [
+const PREVIEW_STEPS = [
   {
-    name: "Avocado",
-    category: "FRUIT SPECIMEN · 001",
-    description: "A naturally creamy fruit with unsaturated fats and fibre.",
-    calories: 160,
-    protein: "2.0 g",
-    carbs: "8.5 g",
-    fat: "14.7 g",
-    fiber: "6.7 g",
-    color: "#879C69",
-    accent: "#D6DDBB",
-    illustration: "avocado",
+    id: "capture",
+    step: "01",
+    label: "Capture plate",
+    summary:
+      "Snap any home-cooked plate, thali, or packaged dish—or upload from your camera roll.",
   },
   {
-    name: "Banana",
-    category: "FRUIT SPECIMEN · 002",
-    description: "A familiar fruit containing carbohydrates and potassium.",
-    calories: 89,
-    protein: "1.1 g",
-    carbs: "22.8 g",
-    fat: "0.3 g",
-    fiber: "2.6 g",
-    color: "#D6A842",
-    accent: "#F3DDA0",
-    illustration: "banana",
+    id: "review",
+    step: "02",
+    label: "Verify portions & match",
+    summary:
+      "Review detected ingredients, swap USDA or catalog food matches, and scale gram weights before saving.",
   },
   {
-    name: "Tomato",
-    category: "VEGETABLE SPECIMEN · 003",
-    description: "A juicy ingredient with fibre and naturally occurring lycopene.",
-    calories: 18,
-    protein: "0.9 g",
-    carbs: "3.9 g",
-    fat: "0.2 g",
-    fiber: "1.2 g",
-    color: "#B65B45",
-    accent: "#E7B1A0",
-    illustration: "tomato",
+    id: "diary",
+    step: "03",
+    label: "Confirmed daily log",
+    summary:
+      "Your confirmed meal updates daily calories, macros, and hydration totals without silent guesses.",
   },
 ];
 
-function BotanicalArtwork({ kind }) {
+const SAMPLE_SCAN_ITEMS = [
+  { name: "Yellow Lentil Dal (Toor)", grams: 180, kcal: 198, protein: 11.2, carbs: 31.4, fat: 3.1 },
+  { name: "Steamed Rice & Lentil Idli (2 pcs)", grams: 130, kcal: 186, protein: 6.4, carbs: 37.8, fat: 0.8 },
+  { name: "Sauteed Green Beans & Sesame", grams: 95, kcal: 74, protein: 2.3, carbs: 7.2, fat: 4.1 },
+];
+
+const FEATURE_CARDS = [
+  {
+    eyebrow: "AI Vision + Review",
+    title: "Food recognition that waits for your approval.",
+    description:
+      "AI estimates portions in grams and ranks USDA or custom catalog matches. Swap an item or refine weight on one calm review screen—nothing logs until you confirm.",
+    image: "/images/meal-lunch.jpg",
+    imageAlt: "Rice, golden lentil dal, sauteed greens, and fresh cucumber slices arranged in bowls",
+    highlights: [
+      "Side-by-side photo and verified gram editor",
+      "Compact match switcher without overwhelming lists",
+      "Manual entry fallback whenever lighting is tricky",
+    ],
+    ctaLabel: "Try AI scanner",
+    ctaTo: "/scanner",
+    icon: ScanLine,
+  },
+  {
+    eyebrow: "Structured Diary",
+    title: "Breakfast, Lunch, Dinner, and Snacks at a glance.",
+    description:
+      "Navigate past days without losing your place, see live macro budgets recalibrate as you build a meal, and import catalog foods cleanly.",
+    image: "/images/meal-breakfast.jpg",
+    imageAlt: "Oatmeal and yogurt bowl topped with sliced banana, berries, and almonds",
+    highlights: [
+      "Live remaining calories, protein, carbs, fat, and fiber",
+      "Editable logged quantities per food row",
+      "Clear date navigation locked from future entries",
+    ],
+    ctaLabel: "Open food diary",
+    ctaTo: "/diary",
+    icon: BookOpen,
+  },
+  {
+    eyebrow: "Weight & Hydration",
+    title: "Daily water rhythm and 90-day weight perspective.",
+    description:
+      "Tap quick-add hydration chips in milliliters, track target completion throughout the day, and review body-weight trends alongside caloric intake.",
+    image: "/images/meal-dinner.jpg",
+    imageAlt: "Herb-roasted paneer and sweet potato served with millet and fresh leafy greens",
+    highlights: [
+      "One-tap 250 ml, 500 ml, and 750 ml water logging",
+      "Interactive trend visualization plus accessible tables",
+      "Targets calibrated to your current and goal weight",
+    ],
+    ctaLabel: "Start tracking",
+    ctaTo: "/register",
+    icon: Droplets,
+  },
+  {
+    eyebrow: "Diary-Aware Assistant",
+    title: "Ask nutrition questions grounded in your real logs.",
+    description:
+      "Discuss food swaps, macro gaps, and balanced meal ideas in persistent conversation threads informed by the meals you actually ate.",
+    image: "/images/meal-snack.jpg",
+    imageAlt: "Fresh sliced avocado, crisp green apple wedges, walnuts, and roasted almonds",
+    highlights: [
+      "Context from recent diary entries and targets",
+      "Starter prompts for everyday balance and protein pairing",
+      "Educational support—never clinical claims",
+    ],
+    ctaLabel: "Create your account",
+    ctaTo: "/register",
+    icon: Sparkles,
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    num: "01",
+    icon: Scale,
+    title: "Calibrate personal targets",
+    body: "A transparent 3-step onboarding uses your age, height, weight, activity level, and goal with the Mifflin-St Jeor equation to set daily calorie, macro, and water targets.",
+  },
+  {
+    num: "02",
+    icon: Camera,
+    title: "Scan, search, and verify",
+    body: "Capture a dish with the AI scanner, search USDA and regional catalog staples, or save custom meals—with live gram scaling and explicit confirmation.",
+  },
+  {
+    num: "03",
+    icon: Utensils,
+    title: "Read real weekly patterns",
+    body: "Monitor calorie adherence, macro ratios, 90-day weight progress, and daily water goals from one unified command center.",
+  },
+];
+
+function SectionEyebrow({ children, tone = "light" }) {
+  const dark = tone === "dark";
   return (
-    <svg
-      viewBox="0 0 420 420"
-      className="h-full w-full"
-      role="img"
-      aria-label={`${kind} botanical ingredient illustration`}
+    <div
+      className={`inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] ${
+        dark ? "text-sage" : "text-brand"
+      }`}
     >
-      <circle cx="210" cy="210" r="168" fill="#E9E5D3" />
-      <circle
-        cx="210"
-        cy="210"
-        r="148"
-        fill="none"
-        stroke="#829276"
-        strokeWidth="1"
-        strokeDasharray="3 7"
-      />
-      <circle
-        cx="210"
-        cy="210"
-        r="126"
-        fill="none"
-        stroke="#829276"
-        strokeWidth="1"
-        opacity=".6"
-      />
-
-      {kind === "avocado" && (
-        <>
-          <path d="M210 65 C165 85 115 175 139 254 C151 307 185 340 211 340 C238 340 271 307 283 254 C306 175 257 85 210 65Z" fill="#718B5D" stroke="#405F42" strokeWidth="2" />
-          <path d="M210 83 C173 104 137 182 157 249 C169 290 190 317 211 318 C233 317 254 290 266 249 C284 182 247 104 210 83Z" fill="#D7D5A3" />
-          <path d="M210 171 C172 171 159 223 172 263 C180 291 195 307 211 308 C229 307 242 291 251 263 C263 223 248 171 210 171Z" fill="#A9794B" />
-          <path d="M195 188 C184 216 186 265 210 284" fill="none" stroke="#C39A68" strokeWidth="5" opacity=".65" />
-          <path d="M211 66 C222 47 248 42 261 51 C248 72 229 79 211 66Z" fill="#718B5D" />
-          <path d="M210 66 C221 55 237 49 253 50" fill="none" stroke="#405F42" strokeWidth="2" />
-        </>
-      )}
-
-      {kind === "banana" && (
-        <>
-          <path d="M104 126 C130 258 219 318 318 204 C299 292 225 346 160 299 C106 260 86 192 104 126Z" fill="#D8B34D" stroke="#9E7C34" strokeWidth="3" />
-          <path d="M104 126 C143 247 218 292 318 204" fill="none" stroke="#F4E1A0" strokeWidth="8" />
-          <path d="M103 125 L91 112 L107 104 L118 124" fill="#5D7547" />
-          <path d="M316 203 L327 194 L332 211 L318 218" fill="#5D7547" />
-          <path d="M137 180 Q173 257 239 270" fill="none" stroke="#A98338" strokeWidth="2" opacity=".6" />
-        </>
-      )}
-
-      {kind === "tomato" && (
-        <>
-          <path d="M210 106 C245 81 294 111 307 159 C332 221 291 303 211 318 C132 303 90 221 114 159 C128 111 176 81 210 106Z" fill="#BC5E46" stroke="#874232" strokeWidth="3" />
-          <path d="M210 116 C205 89 180 80 159 90 C171 112 189 124 210 116Z" fill="#698451" />
-          <path d="M210 116 C222 86 249 82 268 97 C249 119 230 128 210 116Z" fill="#698451" />
-          <path d="M210 116 C213 94 207 78 194 67" fill="none" stroke="#526D43" strokeWidth="5" strokeLinecap="round" />
-          <path d="M154 163 Q128 211 162 260" fill="none" stroke="#E5A18C" strokeWidth="8" strokeLinecap="round" opacity=".55" />
-        </>
-      )}
-
-      <g fill="#526D43">
-        <circle cx="79" cy="202" r="3" />
-        <circle cx="342" cy="183" r="3" />
-        <circle cx="292" cy="335" r="3" />
-        <circle cx="124" cy="324" r="3" />
-      </g>
-    </svg>
-  );
-}
-
-function SectionLabel({ children }) {
-  return (
-    <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#687B58]">
-      <span className="h-px w-7 bg-[#9BA78A]" />
-      {children}
+      <span className={`h-px w-7 ${dark ? "bg-accent" : "bg-brand"}`} aria-hidden="true" />
+      <span>{children}</span>
     </div>
   );
 }
 
 export default function LandingPage() {
-  const [selected, setSelected] = useState(0);
+  const [activeStep, setActiveStep] = useState("review");
+  const [portionScale, setPortionScale] = useState(1);
   const [menuOpen, setMenuOpen] = useState(false);
-  const item = ingredients[selected];
+  const menuButtonRef = useRef(null);
+  const menuPanelRef = useRef(null);
+  const firstMenuLinkRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    firstMenuLinkRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key === "Tab" && menuPanelRef.current) {
+        const focusables = [
+          ...menuPanelRef.current.querySelectorAll(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          ),
+        ];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    function handlePointerDown(event) {
+      if (
+        menuPanelRef.current?.contains(event.target) ||
+        menuButtonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [menuOpen]);
+
+  const scaledItems = SAMPLE_SCAN_ITEMS.map((item) => ({
+    ...item,
+    grams: Math.round(item.grams * portionScale),
+    kcal: Math.round(item.kcal * portionScale),
+    protein: Number((item.protein * portionScale).toFixed(1)),
+    carbs: Number((item.carbs * portionScale).toFixed(1)),
+    fat: Number((item.fat * portionScale).toFixed(1)),
+  }));
+
+  const previewTotals = scaledItems.reduce(
+    (acc, item) => ({
+      kcal: acc.kcal + item.kcal,
+      protein: Number((acc.protein + item.protein).toFixed(1)),
+      carbs: Number((acc.carbs + item.carbs).toFixed(1)),
+      fat: Number((acc.fat + item.fat).toFixed(1)),
+    }),
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  );
+
+  const selectedPreview = PREVIEW_STEPS.find((s) => s.id === activeStep) ?? PREVIEW_STEPS[1];
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#F4EEDC] text-[#234B37]">
-      {/* Navigation */}
-      <header className="relative z-30 border-b border-[#234B37]/15">
+    <div className="min-h-screen overflow-x-clip bg-ivory text-deep">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-sage bg-ivory/95 backdrop-blur-md">
         <nav
           aria-label="Main navigation"
-          className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8 lg:px-14"
+          className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12"
         >
-          <Link to="/" aria-label="BiteWise home">
-            <Logo size={40} />
+          <Link to="/" aria-label="BiteWise home" className="shrink-0">
+            <Logo size={38} />
           </Link>
 
-          <div className="hidden items-center gap-9 text-sm font-semibold md:flex">
-            <a href="#atlas" className="hover:text-[#A06D2D]">The atlas</a>
-            <a href="#how-it-works" className="hover:text-[#A06D2D]">How it works</a>
-            <a href="#features" className="hover:text-[#A06D2D]">Discover</a>
+          <div className="hidden items-center gap-8 text-sm font-semibold text-forest md:flex">
+            <a href="#product-preview" className="transition hover:text-brand">
+              Scanner preview
+            </a>
+            <a href="#how-it-works" className="transition hover:text-brand">
+              How it works
+            </a>
+            <a href="#features" className="transition hover:text-brand">
+              Features
+            </a>
+            <a href="#standards" className="transition hover:text-brand">
+              Standards
+            </a>
           </div>
 
-          <div className="hidden items-center gap-5 md:flex">
-            <Link to="/login" className="text-sm font-semibold hover:text-[#A06D2D]">
+          <div className="hidden items-center gap-3 md:flex">
+            <Link
+              to="/login"
+              className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold text-deep transition hover:bg-sage/55"
+            >
               Log in
             </Link>
             <Link
               to="/register"
-              className="rounded-full bg-[#234B37] px-6 py-3 text-sm font-semibold text-[#F4EEDC] transition hover:bg-[#345E43]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-deep px-6 py-2.5 text-sm font-semibold text-ivory shadow-sm transition hover:bg-brand"
             >
-              Start your journey <ArrowRight className="ml-2 inline h-4 w-4" />
+              Start tracking
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={menuOpen}
-            className="rounded-full p-2 hover:bg-[#234B37]/10 md:hidden"
+            aria-haspopup="dialog"
+            aria-controls="landing-mobile-menu"
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-sage bg-white text-deep transition hover:bg-sage/40 md:hidden"
           >
-            {menuOpen ? <X /> : <Menu />}
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </nav>
 
         {menuOpen && (
-          <div className="absolute inset-x-0 top-full grid gap-4 border-b border-[#234B37]/15 bg-[#F4EEDC] px-6 py-6 shadow-lg md:hidden">
-            <a href="#atlas" onClick={() => setMenuOpen(false)}>The atlas</a>
-            <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
-            <a href="#features" onClick={() => setMenuOpen(false)}>Discover</a>
-            <Link to="/login" onClick={() => setMenuOpen(false)}>Log in</Link>
-            <Link to="/register" onClick={() => setMenuOpen(false)} className="font-bold">Create your account →</Link>
+          <div
+            id="landing-mobile-menu"
+            ref={menuPanelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="absolute inset-x-0 top-full z-40 grid gap-1 border-b border-sage bg-ivory px-6 py-5 shadow-xl md:hidden"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                Navigation
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  menuButtonRef.current?.focus();
+                }}
+                aria-label="Close navigation menu"
+                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-sage bg-white text-deep hover:bg-sage/45"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <a
+              ref={firstMenuLinkRef}
+              href="#product-preview"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-semibold text-deep hover:bg-white"
+            >
+              Scanner preview
+            </a>
+            <a
+              href="#how-it-works"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-semibold text-deep hover:bg-white"
+            >
+              How it works
+            </a>
+            <a
+              href="#features"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-semibold text-deep hover:bg-white"
+            >
+              Features
+            </a>
+            <a
+              href="#standards"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-semibold text-deep hover:bg-white"
+            >
+              Standards
+            </a>
+            <Link
+              to="/login"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-semibold text-deep hover:bg-white"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/register"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-deep px-5 py-3 text-center text-sm font-semibold text-ivory hover:bg-brand"
+            >
+              Create your account
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         )}
       </header>
 
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-deep/30 backdrop-blur-[1px] md:hidden"
+          aria-hidden="true"
+          onClick={() => {
+            setMenuOpen(false);
+            menuButtonRef.current?.focus();
+          }}
+        />
+      )}
+
       <main>
-        {/* Hero */}
-        <section className="relative mx-auto grid max-w-[1440px] items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[1.02fr_.98fr] lg:px-14 lg:pb-16 lg:pt-16">
-          <div className="relative z-10 max-w-2xl">
-            <SectionLabel>YOUR PERSONAL NUTRITION ATLAS</SectionLabel>
+        {/* Editorial Hero */}
+        <section className="mx-auto max-w-[1380px] px-5 pb-16 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pb-24 lg:pt-16">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sage bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand shadow-xs">
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                Botanical nutrition intelligence
+              </div>
 
-            <h1 className="mt-6 font-display text-[clamp(3rem,6.3vw,5.8rem)] font-semibold leading-[.94] tracking-[-0.065em] text-[#234B37]">
-              Know what
-              <br />
-              nourishes
-              <br />
-              <span className="font-semibold italic text-[#A06D2D]">you.</span>
-            </h1>
+              <h1 className="mt-6 font-display text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.03em] text-deep sm:text-6xl lg:text-[4.25rem]">
+                Every meal understood,{" "}
+                <span className="text-brand">nothing logged blind.</span>
+              </h1>
 
-            <p className="mt-6 max-w-lg text-base leading-8 text-[#49644F] sm:text-lg">
-              A clearer way to understand what is on your plate.
-              Discover food, explore its nutrition and build a record
-              of the choices that move you forward.
-            </p>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-forest sm:text-lg">
+                BiteWise brings together AI meal photography recognition, searchable USDA and
+                regional food records, daily calorie and macro budgets, and hydration tracking in one
+                calm nutrition workspace—always confirmed by you before logging.
+              </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link
-                to="/register"
-                className="inline-flex min-h-14 items-center gap-3 rounded-full bg-[#234B37] px-7 text-sm font-semibold text-[#F4EEDC] transition hover:-translate-y-1 hover:bg-[#345E43]"
-              >
-                Explore BiteWise <ArrowRight size={17} />
-              </Link>
-              <a href="#atlas" className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-[#234B37] underline decoration-[#A06D2D]/50 underline-offset-4">
-                Explore the atlas <ArrowDown size={15} />
-              </a>
-            </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-deep px-7 py-3.5 text-base font-semibold text-ivory shadow-sm transition hover:bg-brand active:scale-[0.98]"
+                >
+                  Start tracking
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href="#product-preview"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-deep/25 bg-white px-6 py-3.5 text-base font-semibold text-deep transition hover:border-brand hover:text-brand active:scale-[0.98]"
+                >
+                  <ScanLine className="h-4 w-4 text-brand" aria-hidden="true" />
+                  Explore scanner
+                </a>
+              </div>
 
-            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#234B37]/20 pt-6 text-xs font-medium text-[#60765D]">
-              <span className="flex items-center gap-2"><ScanLine size={15} /> AI-assisted food scanning</span>
-              <span className="flex items-center gap-2"><BookOpen size={15} /> Nutrition tracking</span>
-            </div>
-          </div>
-
-          {/* Ingredient specimen */}
-          <div className="relative mx-auto w-full max-w-[590px]">
-            <div className="absolute -right-4 top-10 h-36 w-36 rounded-full bg-[#D7D8BB]/60 blur-3xl" />
-            <div className="relative rotate-[1deg] border border-[#234B37]/20 bg-[#F8F3E7] p-4 shadow-[0_24px_65px_rgba(35,75,55,0.10)] sm:p-7">
-              <div className="flex items-start justify-between border-b border-[#234B37]/20 pb-4">
+              <dl className="mt-10 grid gap-4 border-t border-sage pt-7 sm:grid-cols-3">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#71815E]">FIELD NOTE · 001</p>
-                  <p className="mt-1 font-display text-xl font-semibold">The living pantry</p>
+                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                    Formula transparency
+                  </dt>
+                  <dd className="mt-1 font-display text-base font-bold text-deep">
+                    Mifflin-St Jeor targets
+                  </dd>
                 </div>
-                <LogoMark size={35} />
-              </div>
-
-              <div className="relative mx-auto aspect-square max-w-[390px] p-2">
-                <BotanicalArtwork kind="avocado" />
-                <span className="absolute left-0 top-[31%] bg-[#F8F3E7] px-2 py-1 text-[9px] uppercase tracking-widest text-[#60765D]">
-                  Natural fibre
-                </span>
-                <span className="absolute bottom-[22%] right-0 bg-[#F8F3E7] px-2 py-1 text-[9px] uppercase tracking-widest text-[#60765D]">
-                  Plant source
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-[#234B37]/20 pt-4">
                 <div>
-                  <p className="font-display text-xl font-semibold">Avocado</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[.15em] text-[#71815E]">Per 100 grams · sample</p>
+                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                    Food catalog
+                  </dt>
+                  <dd className="mt-1 font-display text-base font-bold text-deep">
+                    USDA + regional meals
+                  </dd>
                 </div>
-                <div className="text-right">
-                  <p className="font-display text-3xl font-semibold text-[#A06D2D]">160</p>
-                  <p className="text-[10px] uppercase tracking-widest text-[#71815E]">kcal</p>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                    Logging control
+                  </dt>
+                  <dd className="mt-1 font-display text-base font-bold text-deep">
+                    Verified on review
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Editorial Photography + Illustrative Product Telemetry */}
+            <div className="lg:col-span-6">
+              <div className="rounded-[2rem] border border-sage bg-white p-3.5 shadow-[0_24px_60px_-24px_rgba(18,61,43,0.2)] sm:p-4">
+                <div className="relative overflow-hidden rounded-[1.5rem] bg-sage/30">
+                  <img
+                    src="/images/hero-meal.jpg"
+                    alt="Warm harvest grain bowl with roasted sweet potato, avocado slices, chickpeas, greens, lime, and pumpkin seeds"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                  <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-deep/90 px-3.5 py-1.5 text-xs font-semibold text-ivory backdrop-blur-xs">
+                    <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    Illustrative bowl preview
+                  </div>
+                </div>
+
+                {/* Elevated Daily Snapshot Card below image frame */}
+                <div className="mt-3.5 rounded-[1.35rem] bg-deep p-5 text-ivory sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-sage">
+                        Sample diary entry · Lunch
+                      </p>
+                      <p className="mt-0.5 font-display text-lg font-bold text-white">
+                        Roasted Grain & Avocado Harvest Bowl
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-1.5 text-right tabular-nums">
+                      <span className="font-display text-xl font-extrabold text-white">540</span>{" "}
+                      <span className="text-xs font-medium text-sage">kcal (sample)</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-3 gap-3">
+                    <div className="rounded-xl bg-white/8 px-3 py-2.5 tabular-nums">
+                      <p className="text-xs text-sage">Protein</p>
+                      <p className="mt-0.5 font-display text-base font-bold text-white">21.5 g</p>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full w-3/4 rounded-full bg-brand" />
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-white/8 px-3 py-2.5 tabular-nums">
+                      <p className="text-xs text-sage">Carbs</p>
+                      <p className="mt-0.5 font-display text-base font-bold text-white">56.0 g</p>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full w-4/5 rounded-full bg-accent" />
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-white/8 px-3 py-2.5 tabular-nums">
+                      <p className="text-xs text-sage">Fat</p>
+                      <p className="mt-0.5 font-display text-base font-bold text-white">24.2 g</p>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full w-2/3 rounded-full bg-sage" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-center text-[10px] uppercase tracking-[.18em] text-[#71815E]">
-              A small window into the world of food
-            </p>
           </div>
         </section>
 
-        {/* Atlas / interactive specimen */}
-        <section id="atlas" className="scroll-mt-10 bg-[#E9E5D3] py-20 sm:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-            <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+        {/* Interactive Product Preview */}
+        <section
+          id="product-preview"
+          className="scroll-mt-24 border-y border-sage bg-deep py-16 text-ivory sm:py-24"
+        >
+          <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
-                <SectionLabel>THE INGREDIENT ATLAS</SectionLabel>
-                <h2 className="mt-6 max-w-xl font-display text-4xl font-semibold leading-tight tracking-[-.045em] sm:text-6xl">
-                  Every ingredient has a story.
+                <SectionEyebrow tone="dark">Interactive Product Preview</SectionEyebrow>
+                <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-5xl">
+                  One calm review step between camera capture and your diary.
                 </h2>
               </div>
-              <p className="max-w-xl text-base leading-8 text-[#526B52] lg:justify-self-end">
-                Nutrition becomes easier to explore when information
-                has a place. Select a specimen to see an illustrative
-                nutrition profile.
-              </p>
-            </div>
-
-            <div className="mt-14 grid overflow-hidden border border-[#234B37]/20 bg-[#F8F3E7] lg:grid-cols-[.9fr_1.1fr]">
-              <div className="border-b border-[#234B37]/20 p-6 sm:p-10 lg:border-b-0 lg:border-r">
-                <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#71815E]">SELECT A SPECIMEN</p>
-                <div className="mt-6 grid gap-2">
-                  {ingredients.map((ingredient, index) => (
-                    <button
-                      key={ingredient.name}
-                      type="button"
-                      onClick={() => setSelected(index)}
-                      aria-pressed={selected === index}
-                      className={`flex items-center justify-between border-b border-[#234B37]/15 px-3 py-5 text-left transition ${
-                        selected === index ? "bg-[#E9E5D3]" : "hover:bg-[#E9E5D3]/60"
-                      }`}
-                    >
-                      <span>
-                        <span className="block text-[9px] uppercase tracking-[.15em] text-[#71815E]">{ingredient.category}</span>
-                        <span className="mt-1 block font-display text-2xl font-semibold">{ingredient.name}</span>
-                      </span>
-                      <ChevronRight size={19} className={selected === index ? "text-[#A06D2D]" : "text-[#71815E]"} />
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-8 text-xs leading-6 text-[#71815E]">
-                  Illustrative reference values only. Actual nutrition
-                  depends on variety, preparation and serving size.
-                </p>
-              </div>
-
-              <div className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[.9fr_1.1fr]">
-                <div className="mx-auto aspect-square w-full max-w-[260px]">
-                  <BotanicalArtwork kind={item.illustration} />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#71815E]">{item.category}</p>
-                  <h3 className="mt-3 font-display text-4xl font-semibold tracking-tight">{item.name}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#60765D]">{item.description}</p>
-                  <div className="mt-7 border-y border-[#234B37]/20 py-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#71815E]">ENERGY · PER 100 G</p>
-                    <p className="mt-1 font-display text-5xl font-semibold text-[#A06D2D]">
-                      {item.calories}<span className="ml-2 text-base font-medium text-[#60765D]">kcal</span>
-                    </p>
-                  </div>
-                  <div className="mt-5 grid grid-cols-2 gap-4">
-                    {[
-                      ["Protein", item.protein],
-                      ["Carbohydrates", item.carbs],
-                      ["Total fat", item.fat],
-                      ["Fibre", item.fiber],
-                    ].map(([label, value]) => (
-                      <div key={label}>
-                        <p className="text-xs text-[#71815E]">{label}</p>
-                        <p className="mt-1 font-display text-xl font-semibold">{value}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-6 text-[9px] uppercase tracking-widest text-[#71815E]">
-                    Sample reference data · Not a live food scan
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Workflow */}
-        <section id="how-it-works" className="scroll-mt-10 py-20 sm:py-28">
-          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-            <SectionLabel>A MORE MINDFUL ROUTINE</SectionLabel>
-            <h2 className="mt-6 max-w-2xl font-display text-4xl font-semibold leading-tight tracking-[-.045em] sm:text-6xl">
-              From what's on your plate to what you understand.
-            </h2>
-
-            <div className="mt-16 grid gap-0 border-y border-[#234B37]/20 md:grid-cols-3 md:divide-x md:divide-[#234B37]/20">
-              <article className="py-9 md:pr-8">
-                <span className="font-display text-sm italic text-[#A06D2D]">01 / Discover</span>
-                <div className="my-7 flex h-16 w-16 items-center justify-center rounded-full border border-[#234B37]/25">
-                  <Camera size={27} />
-                </div>
-                <h3 className="font-display text-2xl font-semibold">Scan your food</h3>
-                <p className="mt-3 max-w-xs text-sm leading-7 text-[#60765D]">
-                  Use AI-assisted food scanning to explore possible food matches and estimated nutrition.
-                </p>
-              </article>
-              <article className="border-t border-[#234B37]/20 py-9 md:border-t-0 md:px-8">
-                <span className="font-display text-sm italic text-[#A06D2D]">02 / Understand</span>
-                <div className="my-7 flex h-16 w-16 items-center justify-center rounded-full border border-[#234B37]/25">
-                  <BookOpen size={27} />
-                </div>
-                <h3 className="font-display text-2xl font-semibold">Explore nutrition</h3>
-                <p className="mt-3 max-w-xs text-sm leading-7 text-[#60765D]">
-                  Review food information, serving sizes, calories and macronutrients before logging meals.
-                </p>
-              </article>
-              <article className="border-t border-[#234B37]/20 py-9 md:border-t-0 md:pl-8">
-                <span className="font-display text-sm italic text-[#A06D2D]">03 / Reflect</span>
-                <div className="my-7 flex h-16 w-16 items-center justify-center rounded-full border border-[#234B37]/25">
-                  <Leaf size={27} />
-                </div>
-                <h3 className="font-display text-2xl font-semibold">Track your progress</h3>
-                <p className="mt-3 max-w-xs text-sm leading-7 text-[#60765D]">
-                  Build a record of meals, nutrition, water intake and weight over time.
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* Feature editorial */}
-        <section id="features" className="scroll-mt-10 bg-[#234B37] py-20 text-[#F4EEDC] sm:py-28">
-          <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:px-14">
-            <div>
-              <SectionLabel>TOOLS FOR YOUR EVERYDAY TABLE</SectionLabel>
-              <h2 className="mt-7 max-w-xl font-display text-4xl font-semibold leading-tight tracking-[-.05em] sm:text-6xl">
-                A little more clarity. Every day.
-              </h2>
-              <p className="mt-6 max-w-lg text-base leading-8 text-[#E0E6D8]">
-                Keep your food information, meal history and personal
-                progress in one connected space.
-              </p>
-              <Link to="/register" className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#F4EEDC] px-7 py-4 text-sm font-semibold text-[#234B37] transition hover:-translate-y-1 hover:bg-white">
-                Get started <ArrowRight size={17} />
+              <Link
+                to="/scanner"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                Open live scanner workspace
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid gap-0 border-t border-[#F4EEDC]/25">
-              {[
-                [Camera, "AI food scanner", "Explore food from an image with AI-assisted recognition."],
-                [BookOpen, "Food diary", "Record meals and review daily nutrition totals."],
-                [Sparkles, "Nutrition assistant", "Ask questions and explore food-related information."],
-                [Check, "Progress tracking", "Keep track of water, weight and your personal goals."],
-              ].map(([Icon, title, description]) => (
-                <div key={title} className="flex gap-5 border-b border-[#F4EEDC]/25 py-6">
-                  <Icon className="mt-1 h-5 w-5 shrink-0 text-[#D9B46A]" />
-                  <div>
-                    <h3 className="font-display text-xl font-semibold">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#D4DFD0]">{description}</p>
+            <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
+              {/* Step selector + narrative */}
+              <div className="space-y-4 lg:col-span-5">
+                {PREVIEW_STEPS.map((step) => {
+                  const active = step.id === activeStep;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => setActiveStep(step.id)}
+                      aria-pressed={active}
+                      className={`w-full cursor-pointer rounded-2xl border p-5 text-left transition ${
+                        active
+                          ? "border-accent bg-white text-deep shadow-lg"
+                          : "border-white/15 bg-white/5 text-ivory hover:bg-white/10"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`text-xs font-bold uppercase tracking-[0.14em] tabular-nums ${
+                            active ? "text-brand" : "text-accent"
+                          }`}
+                        >
+                          Step {step.step}
+                        </span>
+                        {active && (
+                          <span className="rounded-full bg-sage/50 px-2.5 py-0.5 text-xs font-semibold text-deep">
+                            Viewing
+                          </span>
+                        )}
+                      </div>
+                      <h3
+                        className={`mt-1.5 font-display text-xl font-bold ${
+                          active ? "text-deep" : "text-white"
+                        }`}
+                      >
+                        {step.label}
+                      </h3>
+                      <p className={`mt-2 text-sm leading-relaxed ${active ? "text-forest" : "text-sage"}`}>
+                        {step.summary}
+                      </p>
+                    </button>
+                  );
+                })}
+
+                <div className="rounded-2xl border border-white/15 bg-white/6 p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-sage">
+                      Test portion scaling (illustrative)
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-accent tabular-nums">
+                      {portionScale}x serving
+                    </span>
                   </div>
-                  <ArrowRight className="ml-auto mt-2 h-4 w-4 shrink-0 text-[#D9B46A]" />
+                  <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Sample portion multiplier">
+                    {[
+                      { label: "0.75x Light", val: 0.75 },
+                      { label: "1x Plate", val: 1 },
+                      { label: "1.5x Hearty", val: 1.5 },
+                    ].map((opt) => (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => setPortionScale(opt.val)}
+                        aria-pressed={portionScale === opt.val}
+                        className={`min-h-[44px] cursor-pointer rounded-xl px-3 text-xs font-semibold transition ${
+                          portionScale === opt.val
+                            ? "bg-accent text-deep"
+                            : "bg-white/10 text-white hover:bg-white/20"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Interactive preview canvas */}
+              <div className="rounded-3xl border border-white/15 bg-ivory p-5 text-deep shadow-2xl sm:p-7 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sage pb-4">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                      {selectedPreview.step} · {selectedPreview.label}
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-bold text-deep">
+                      {activeStep === "diary"
+                        ? "Confirmed Daily Command Summary"
+                        : "South Indian Lunch Plate · Illustrative Review"}
+                    </h3>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage/60 px-3 py-1 text-xs font-semibold text-deep">
+                    <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                    {activeStep === "diary"
+                      ? "Confirmed & logged"
+                      : "User confirmation required"}
+                  </span>
+                </div>
+
+                {activeStep === "diary" ? (
+                  <div className="mt-6 space-y-5">
+                    <div className="grid gap-4 rounded-2xl bg-deep p-5 text-ivory sm:grid-cols-4 tabular-nums">
+                      <div>
+                        <p className="text-xs text-sage">Sample meal kcal</p>
+                        <p className="mt-1 font-display text-3xl font-extrabold text-white">
+                          {previewTotals.kcal}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-sage">Protein</p>
+                        <p className="mt-1 font-display text-2xl font-bold text-white">
+                          {previewTotals.protein} g
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-sage">Carbohydrates</p>
+                        <p className="mt-1 font-display text-2xl font-bold text-white">
+                          {previewTotals.carbs} g
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-sage">Fat</p>
+                        <p className="mt-1 font-display text-2xl font-bold text-white">
+                          {previewTotals.fat} g
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {["Breakfast", "Lunch", "Dinner", "Snacks"].map((slot) => {
+                        const logged = slot === "Lunch";
+                        return (
+                          <div
+                            key={slot}
+                            className={`rounded-2xl border p-4 ${
+                              logged ? "border-brand bg-white" : "border-sage bg-white/70"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-display text-base font-bold text-deep">
+                                {slot}
+                              </span>
+                              <span className="text-xs font-semibold text-muted tabular-nums">
+                                {logged ? `${previewTotals.kcal} kcal` : "Ready to log"}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-xs text-forest">
+                              {logged
+                                ? "Yellow Lentil Dal, Steamed Idli, Sauteed Green Beans"
+                                : "Scan a plate or add from USDA & custom catalog"}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-6 grid gap-6 sm:grid-cols-12">
+                    <div className="sm:col-span-5">
+                      <div className="overflow-hidden rounded-2xl border border-sage bg-white">
+                        <img
+                          src="/images/scanner-plate.jpg"
+                          alt="Overhead ceramic plate with yellow lentil dal in a small bowl, two steamed idlis, and sauteed green beans with sesame seeds"
+                          className="aspect-square w-full object-cover"
+                        />
+                      </div>
+                      <p className="mt-2.5 text-xs text-muted">
+                        Sample dish photo for workflow illustration.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 sm:col-span-7">
+                      {scaledItems.map((row) => (
+                        <div
+                          key={row.name}
+                          className="rounded-2xl border border-sage bg-white p-3.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-semibold text-deep">{row.name}</p>
+                              <p className="mt-0.5 text-xs text-muted tabular-nums">
+                                {activeStep === "capture"
+                                  ? `Estimated portion: ${row.grams} g`
+                                  : `Verified match · ${row.grams} g`}
+                              </p>
+                            </div>
+                            <span className="font-display text-base font-bold text-brand tabular-nums">
+                              {row.kcal} kcal
+                            </span>
+                          </div>
+                          {activeStep === "review" && (
+                            <p className="mt-2 border-t border-sage/60 pt-2 text-xs text-forest tabular-nums">
+                              P {row.protein}g · C {row.carbs}g · F {row.fat}g
+                            </p>
+                          )}
+                        </div>
+                      ))}
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage bg-sage/35 px-4 py-3 tabular-nums">
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                            Preview meal total
+                          </span>
+                          <p className="font-display text-lg font-extrabold text-deep">
+                            {previewTotals.kcal} kcal · {previewTotals.protein}g protein
+                          </p>
+                        </div>
+                        <Link
+                          to="/register"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-deep"
+                        >
+                          Log in BiteWise
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Closing */}
-        <section className="px-5 py-24 text-center sm:py-32">
-          <div className="mx-auto max-w-3xl">
-            <p className="font-display text-sm italic text-[#A06D2D]">A more thoughtful relationship with food starts here.</p>
-            <h2 className="mt-5 font-display text-4xl font-semibold leading-tight tracking-[-.05em] sm:text-6xl">
-              Make every meal part of your story.
+        {/* How It Works */}
+        <section
+          id="how-it-works"
+          className="scroll-mt-24 mx-auto max-w-[1380px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12"
+        >
+          <div className="max-w-2xl">
+            <SectionEyebrow>Daily Rhythm</SectionEyebrow>
+            <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-deep sm:text-5xl">
+              Built around clarity at every step.
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#60765D]">
-              Start exploring your food, nutrition and everyday progress with BiteWise.
+            <p className="mt-4 text-base leading-relaxed text-forest sm:text-lg">
+              No clutter, no hidden calculations, and no silent auto-logging. Every target and every
+              meal entry stays transparent.
             </p>
-            <Link to="/register" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#234B37] px-8 py-4 text-sm font-semibold text-[#F4EEDC] transition hover:bg-[#345E43]">
-              Create your free account <ArrowRight size={17} />
-            </Link>
+          </div>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+            {WORKFLOW_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.num}
+                  className="flex flex-col justify-between rounded-3xl border border-sage bg-white p-7 shadow-xs transition hover:-translate-y-0.5 hover:border-brand/50"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sage/45 text-brand">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-2xl font-extrabold text-sage tabular-nums">
+                        {item.num}
+                      </span>
+                    </div>
+                    <h3 className="mt-6 font-display text-2xl font-bold text-deep">{item.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-forest sm:text-base">
+                      {item.body}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Feature Storytelling */}
+        <section
+          id="features"
+          className="scroll-mt-24 border-t border-sage bg-white/75 py-16 sm:py-24"
+        >
+          <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+            <div className="max-w-2xl">
+              <SectionEyebrow>Platform Capabilities</SectionEyebrow>
+              <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-deep sm:text-5xl">
+                Tools for everyday plates and consistent habits.
+              </h2>
+            </div>
+
+            <div className="mt-12 grid gap-8 lg:grid-cols-2">
+              {FEATURE_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <article
+                    key={card.title}
+                    className="flex overflow-hidden rounded-3xl border border-sage bg-white shadow-xs transition hover:border-brand/55"
+                  >
+                    <div className="grid flex-1 sm:grid-cols-12">
+                      <div className="relative min-h-56 sm:col-span-5 sm:h-full">
+                        <img
+                          src={card.image}
+                          alt={card.imageAlt}
+                          className="h-56 w-full object-cover sm:absolute sm:inset-0 sm:h-full"
+                        />
+                      </div>
+                      <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
+                        <div>
+                          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                            <span>{card.eyebrow}</span>
+                          </div>
+                          <h3 className="mt-3 font-display text-2xl font-bold leading-snug text-deep">
+                            {card.title}
+                          </h3>
+                          <p className="mt-2.5 text-sm leading-relaxed text-forest">
+                            {card.description}
+                          </p>
+                          <ul className="mt-4 space-y-2 text-xs text-forest sm:text-sm">
+                            {card.highlights.map((bullet) => (
+                              <li key={bullet} className="flex items-start gap-2">
+                                <Check
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-brand"
+                                  aria-hidden="true"
+                                />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="mt-6 pt-3">
+                          <Link
+                            to={card.ctaTo}
+                            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-deep transition hover:text-brand"
+                          >
+                            {card.ctaLabel}
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Transparency & Standards */}
+        <section
+          id="standards"
+          className="scroll-mt-24 mx-auto max-w-[1380px] px-5 py-16 sm:px-8 lg:px-12"
+        >
+          <div className="rounded-3xl border border-sage bg-white p-7 sm:p-10">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-8">
+                <SectionEyebrow>Accuracy & Boundaries</SectionEyebrow>
+                <h2 className="mt-3 font-display text-2xl font-bold text-deep sm:text-3xl">
+                  Honest nutrition telemetry for daily awareness.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-forest sm:text-base">
+                  BiteWise pairs standard BMR/TDEE calculations with USDA food records and user-reviewed
+                  AI estimates. Values vary with preparation and cooking oils—which is why BiteWise
+                  always invites your confirmation before saving, and never substitutes for medical
+                  or clinical guidance.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+                <Link
+                  to="/status"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-sage bg-ivory px-5 py-2.5 text-sm font-semibold text-deep transition hover:border-brand"
+                >
+                  System status
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-deep"
+                >
+                  Begin profile setup
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Closing Forest CTA */}
+        <section className="mx-auto max-w-[1380px] px-5 pb-16 sm:px-8 lg:px-12 lg:pb-24">
+          <div className="overflow-hidden rounded-[2.25rem] bg-deep px-7 py-12 text-ivory shadow-xl sm:px-12 sm:py-16">
+            <div className="h-1 w-16 rounded-full bg-accent" aria-hidden="true" />
+            <div className="mt-6 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-5xl">
+                  Ready to see your plate clearly?
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-sage sm:text-lg">
+                  Create your BiteWise account to calibrate your targets, scan meals with control,
+                  and build steadier daily habits.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3.5">
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-semibold text-deep transition hover:bg-ivory"
+                >
+                  Start tracking free
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-white/25 px-6 py-3.5 text-base font-semibold text-white transition hover:bg-white/10"
+                >
+                  Log in
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#234B37]/20 bg-[#E9E5D3]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-9 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-14">
-          <Logo size={34} />
-          <p className="text-xs text-[#60765D]">Understand your food. Track your journey.</p>
-          <div className="flex gap-5 text-xs font-semibold">
-            <Link to="/login" className="hover:text-[#A06D2D]">Log in</Link>
-            <Link to="/register" className="hover:text-[#A06D2D]">Create account</Link>
+      {/* Footer */}
+      <footer className="border-t border-sage bg-ivory py-12 text-deep">
+        <div className="mx-auto grid max-w-[1380px] gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+          <div className="lg:col-span-5">
+            <Logo size={34} />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-forest">
+              Calm, human-verified nutrition tracking across photo scanning, food diaries, weight
+              trends, hydration, and conversational insights.
+            </p>
+            <p className="mt-3 text-xs text-muted">
+              For informational nutrition awareness only. Not medical advice.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                Platform
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm font-medium text-forest">
+                <li>
+                  <a href="#product-preview" className="hover:text-brand">
+                    Scanner preview
+                  </a>
+                </li>
+                <li>
+                  <a href="#how-it-works" className="hover:text-brand">
+                    How it works
+                  </a>
+                </li>
+                <li>
+                  <a href="#features" className="hover:text-brand">
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <Link to="/scanner" className="hover:text-brand">
+                    AI Food Scanner
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                Workspace
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm font-medium text-forest">
+                <li>
+                  <Link to="/dashboard" className="hover:text-brand">
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/diary" className="hover:text-brand">
+                    Food Diary
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/analytics" className="hover:text-brand">
+                    Nutrition Analytics
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/tracking" className="hover:text-brand">
+                    Weight & Water
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                Account
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm font-medium text-forest">
+                <li>
+                  <Link to="/register" className="hover:text-brand">
+                    Start tracking
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-brand">
+                    Log in
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/status" className="hover:text-brand">
+                    System status
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </footer>

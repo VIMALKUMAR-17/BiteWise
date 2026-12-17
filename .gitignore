@@ -24,3 +24,11 @@ frontend/.env.*
 # Logs and caches
 frontend/npm-debug.log*
 frontend/.vite/
+.neon
+node_modules/
+
+.env.*
+!.env.example
+
+# Local backup files
+*.backup

@@ -36,16 +36,16 @@ function formatDate(date) {
 
 function StatCard({ icon: Icon, label, value, detail }) {
   return (
-    <article className="min-w-0 rounded-2xl border border-forest/15 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-2 text-sm text-forest">
+    <article className="min-w-0 rounded-3xl border border-sage bg-white p-5 shadow-xs">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-brand">
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{label}</span>
       </div>
-      <p className="mt-3 break-words font-display text-3xl font-bold tabular-nums text-deep">
+      <p className="mt-3 break-words font-display text-3xl font-extrabold tabular-nums text-deep">
         {value}
       </p>
       {detail && (
-        <p className="mt-1 text-xs leading-5 text-forest/75">{detail}</p>
+        <p className="mt-1 text-xs leading-5 text-muted">{detail}</p>
       )}
     </article>
   );
@@ -54,9 +54,9 @@ function StatCard({ icon: Icon, label, value, detail }) {
 function Panel({ title, children, className = "" }) {
   return (
     <section
-      className={`min-w-0 rounded-2xl border border-forest/15 bg-white p-5 shadow-sm ${className}`}
+      className={`min-w-0 rounded-3xl border border-sage bg-white p-5 shadow-xs sm:p-6 ${className}`}
     >
-      <h2 className="font-display text-lg font-semibold text-deep">{title}</h2>
+      <h2 className="font-display text-lg font-bold text-deep">{title}</h2>
       <div className="mt-4 min-w-0">{children}</div>
     </section>
   );
@@ -64,7 +64,7 @@ function Panel({ title, children, className = "" }) {
 
 function EmptyState({ children }) {
   return (
-    <p className="rounded-xl bg-ivory px-4 py-12 text-center text-sm leading-6 text-forest/75">
+    <p className="rounded-2xl border border-sage/75 bg-ivory/80 px-4 py-10 text-center text-sm leading-6 text-muted">
       {children}
     </p>
   );
@@ -72,12 +72,12 @@ function EmptyState({ children }) {
 
 function LoadingSkeleton() {
   return (
-    <div className="mt-8 space-y-6" role="status" aria-label="Loading analytics">
+    <div className="mt-8 space-y-6" role="status" aria-live="polite" aria-label="Loading analytics">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[1, 2, 3, 4].map((item) => (
           <div
             key={item}
-            className="h-32 animate-pulse rounded-2xl bg-forest/10"
+            className="h-32 animate-pulse rounded-3xl bg-sage/50"
           />
         ))}
       </div>
@@ -85,7 +85,7 @@ function LoadingSkeleton() {
         {[1, 2, 3, 4].map((item) => (
           <div
             key={item}
-            className={`h-80 animate-pulse rounded-2xl bg-forest/10 ${
+            className={`h-80 animate-pulse rounded-3xl bg-sage/50 ${
               item === 3 ? "xl:col-span-2" : ""
             }`}
           />
@@ -104,8 +104,10 @@ const MEAL_LABELS = {
 };
 
 const TOOLTIP_STYLE = {
-  borderRadius: 12,
-  border: "1px solid #D4E1D7",
+  borderRadius: 14,
+  border: "1px solid #DDE6D9",
+  backgroundColor: "#FFFFFF",
+  color: "#123D2B",
   fontSize: 12,
 };
 
@@ -167,38 +169,40 @@ export default function AnalyticsPage() {
     <div className="min-w-0">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold text-forest">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">
             <BarChart3 className="h-4 w-4" aria-hidden="true" />
-            <span>Analytics</span>
-          </div>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-deep">
+            <span>Nutrition Analytics</span>
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-deep sm:text-4xl">
             Nutrition analytics
           </h1>
-          <p className="mt-1 text-sm text-forest">
+          <p className="mt-2 text-sm text-forest">
             Understand your food diary trends and daily targets.
           </p>
         </div>
 
-        <div
-          className="flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label="Analytics date range"
-        >
-          {[7, 30, 90].map((days) => (
-            <button
-              key={days}
-              type="button"
-              onClick={() => setRange(days)}
-              aria-pressed={range === days}
-              className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                range === days
-                  ? "bg-deep text-white"
-                  : "bg-white text-deep ring-1 ring-forest/20 hover:bg-forest/5"
-              }`}
-            >
-              {days} days
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Analytics date range"
+          >
+            {[7, 30, 90].map((days) => (
+              <button
+                key={days}
+                type="button"
+                onClick={() => setRange(days)}
+                aria-pressed={range === days}
+                className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  range === days
+                    ? "bg-deep text-ivory shadow-xs"
+                    : "border border-sage bg-white text-deep hover:border-brand hover:bg-ivory"
+                }`}
+              >
+                {days} days
+              </button>
+            ))}
+          </div>
 
           <Button
             variant="subtle"
@@ -290,55 +294,72 @@ export default function AnalyticsPage() {
           <div className="mt-6 grid min-w-0 gap-5 xl:grid-cols-2">
             <Panel title="Daily calories vs target">
               {chartDays.some((day) => day.meal_count > 0) ? (
-                <div
-                  className="h-72 w-full min-w-0"
-                  role="img"
-                  aria-label="Daily calories eaten compared with calorie target"
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={chartDays}
-                      margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="label"
-                        tick={{ fontSize: 11 }}
-                        minTickGap={24}
-                      />
-                      <YAxis tick={{ fontSize: 11 }} width={48} />
-                      <Tooltip
-                        contentStyle={TOOLTIP_STYLE}
-                        formatter={(value, name) => [
-                          `${fmt(value)} kcal`,
-                          name,
-                        ]}
-                      />
-                      <Legend />
-                      {report.calorie_target && (
+                <>
+                  <div
+                    className="h-64 w-full min-w-0 sm:h-72"
+                    role="img"
+                    aria-label="Daily calories eaten compared with calorie target. The same numbers are in the table below."
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart
+                        data={chartDays}
+                        margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
+                      >
+                        <CartesianGrid stroke="#DDE6D9" strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 12, fill: "#1A4733" }}
+                          minTickGap={24}
+                        />
+                        <YAxis tick={{ fontSize: 12, fill: "#1A4733" }} width={48} />
+                        <Tooltip
+                          contentStyle={TOOLTIP_STYLE}
+                          formatter={(value, name) => [
+                            `${fmt(value)} kcal`,
+                            name,
+                          ]}
+                        />
+                        <Legend />
+                        {report.calorie_target && (
+                          <Line
+                            type="monotone"
+                            dataKey="target_calories"
+                            name="Daily target"
+                            stroke="#D99A35"
+                            strokeWidth={2}
+                            strokeDasharray="5 5"
+                            dot={false}
+                            isAnimationActive={false}
+                          />
+                        )}
                         <Line
                           type="monotone"
-                          dataKey="target_calories"
-                          name="Daily target"
-                          stroke="#94a3b8"
-                          strokeDasharray="5 5"
+                          dataKey="calories"
+                          name="Calories eaten"
+                          stroke="#123D2B"
+                          strokeWidth={2.5}
                           dot={false}
                           isAnimationActive={false}
                         />
-                      )}
-                      <Line
-                        type="monotone"
-                        dataKey="calories"
-                        name="Calories eaten"
-                        stroke="#245b45"
-                        strokeWidth={2.5}
-                        dot={false}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <table className="sr-only">
+                    <caption>Daily calories versus target</caption>
+                    <thead>
+                      <tr><th>Date</th><th>Calories eaten</th><th>Daily target</th></tr>
+                    </thead>
+                    <tbody>
+                      {chartDays.map((day) => (
+                        <tr key={day.date}>
+                          <td>{day.label}</td>
+                          <td>{day.meal_count > 0 ? `${fmt(day.calories)} kcal` : "no meals logged"}</td>
+                          <td>{day.target_calories ? `${fmt(day.target_calories)} kcal` : "not set"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
               ) : (
                 <EmptyState>Log meals to see your calorie trend.</EmptyState>
               )}
@@ -346,52 +367,73 @@ export default function AnalyticsPage() {
 
             <Panel title="Daily macronutrients">
               {chartDays.some((day) => day.meal_count > 0) ? (
-                <div
-                  className="h-72 w-full min-w-0"
-                  role="img"
-                  aria-label="Daily protein, carbohydrate and fat intake in grams"
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartDays}
-                      margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="label"
-                        tick={{ fontSize: 11 }}
-                        minTickGap={24}
-                      />
-                      <YAxis tick={{ fontSize: 11 }} width={42} />
-                      <Tooltip
-                        contentStyle={TOOLTIP_STYLE}
-                        formatter={(value, name) => [
-                          `${fmt(value)} g`,
-                          name,
-                        ]}
-                      />
-                      <Legend />
-                      <Bar
-                        dataKey="protein_g"
-                        name="Protein (g)"
-                        fill="#245b45"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="carbs_g"
-                        name="Carbs (g)"
-                        fill="#d6a84b"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="fat_g"
-                        name="Fat (g)"
-                        fill="#c97858"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <>
+                  <div
+                    className="h-64 w-full min-w-0 sm:h-72"
+                    role="img"
+                    aria-label="Daily protein, carbohydrate and fat intake in grams. The same numbers are in the table below."
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={chartDays}
+                        margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
+                      >
+                        <CartesianGrid stroke="#DDE6D9" strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 12, fill: "#1A4733" }}
+                          minTickGap={24}
+                        />
+                        <YAxis tick={{ fontSize: 12, fill: "#1A4733" }} width={42} />
+                        <Tooltip
+                          contentStyle={TOOLTIP_STYLE}
+                          formatter={(value, name) => [
+                            `${fmt(value)} g`,
+                            name,
+                          ]}
+                        />
+                        <Legend />
+                        <Bar
+                          dataKey="protein_g"
+                          name="Protein (g)"
+                          fill="#123D2B"
+                          radius={[5, 5, 0, 0]}
+                          isAnimationActive={false}
+                        />
+                        <Bar
+                          dataKey="carbs_g"
+                          name="Carbs (g)"
+                          fill="#D99A35"
+                          radius={[5, 5, 0, 0]}
+                          isAnimationActive={false}
+                        />
+                        <Bar
+                          dataKey="fat_g"
+                          name="Fat (g)"
+                          fill="#28734B"
+                          radius={[5, 5, 0, 0]}
+                          isAnimationActive={false}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <table className="sr-only">
+                    <caption>Daily macronutrient totals</caption>
+                    <thead>
+                      <tr><th>Date</th><th>Protein (g)</th><th>Carbs (g)</th><th>Fat (g)</th></tr>
+                    </thead>
+                    <tbody>
+                      {chartDays.map((day) => (
+                        <tr key={day.date}>
+                          <td>{day.label}</td>
+                          <td>{fmt(day.protein_g)}</td>
+                          <td>{fmt(day.carbs_g)}</td>
+                          <td>{fmt(day.fat_g)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
               ) : (
                 <EmptyState>Log meals to see your macro trends.</EmptyState>
               )}
@@ -406,11 +448,11 @@ export default function AnalyticsPage() {
                   ["Fat", report.nutrient_totals.fat_g, "g"],
                   ["Fiber", report.nutrient_totals.fiber_g, "g"],
                 ].map(([label, value, unit]) => (
-                  <div key={label} className="min-w-0 rounded-xl bg-ivory p-4">
-                    <p className="text-xs text-forest/75">{label}</p>
-                    <p className="mt-1 break-words text-xl font-bold tabular-nums text-deep">
+                  <div key={label} className="min-w-0 rounded-2xl border border-sage/80 bg-ivory/80 p-4">
+                    <p className="text-xs font-semibold text-muted">{label}</p>
+                    <p className="mt-1 break-words font-display text-xl font-extrabold tabular-nums text-deep">
                       {fmt(value)}{" "}
-                      <span className="text-xs font-medium">{unit}</span>
+                      <span className="text-xs font-medium text-muted">{unit}</span>
                     </p>
                   </div>
                 ))}
@@ -440,6 +482,7 @@ export default function AnalyticsPage() {
                         aria-valuenow={Math.round(
                           (meal.calories / maxMealCalories) * 100
                         )}
+                        aria-valuetext={`${fmt(meal.calories)} kcal across ${meal.meal_count} ${meal.meal_count === 1 ? "meal" : "meals"}`}
                       >
                         <div
                           className="h-full rounded-full bg-forest"
@@ -463,7 +506,8 @@ export default function AnalyticsPage() {
               {report.top_foods.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[460px] text-left text-sm">
-                    <thead className="border-b border-forest/15 text-xs uppercase tracking-wide text-forest/70">
+                    <caption className="sr-only">Most frequently logged foods</caption>
+                    <thead className="border-b border-forest/15 text-xs uppercase tracking-wide text-muted">
                       <tr>
                         <th scope="col" className="py-3 pr-4">Food</th>
                         <th scope="col" className="py-3 pr-4 text-right">Times logged</th>
@@ -502,7 +546,7 @@ export default function AnalyticsPage() {
             </Panel>
           </div>
 
-          <p className="mt-5 text-xs leading-5 text-forest/70">
+          <p className="mt-5 text-xs leading-5 text-muted">
             Analytics are calculated from foods saved in your BiteWise diary. A
             day is counted as within target when its recorded calories are at
             or below your current daily calorie target. These summaries are for

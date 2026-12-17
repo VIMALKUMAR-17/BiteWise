@@ -41,9 +41,10 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1 className="font-display text-3xl font-bold tracking-tight text-deep">Log in</h1>
-      <p className="mt-2 text-forest">Pick up where you left off.</p>
-      <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-5">
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Welcome back</p>
+      <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-deep">Log in</h1>
+      <p className="mt-2 text-sm text-forest">Pick up where you left off in your daily nutrition workspace.</p>
+      <form onSubmit={onSubmit} noValidate className="mt-7 grid gap-5">
         <Alert>{message}</Alert>
         <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
         <PasswordField label="Password" autoComplete="current-password" value={form.password} onChange={set("password")} error={errors.password} />

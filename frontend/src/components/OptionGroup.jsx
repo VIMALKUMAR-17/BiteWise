@@ -15,9 +15,9 @@ export default function OptionGroup({ legend, name, options, value, onChange, er
               onChange={() => onChange(o.value)}
               className="peer sr-only"
             />
-            <span className="block h-full rounded-xl border border-forest/30 bg-white px-4 py-3 transition peer-checked:border-deep peer-checked:bg-deep/5 peer-checked:ring-2 peer-checked:ring-deep peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+            <span className="block h-full rounded-2xl border border-sage bg-white px-4 py-3.5 transition hover:border-brand/50 peer-checked:border-deep peer-checked:bg-sage/35 peer-checked:ring-2 peer-checked:ring-deep peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
               <span className="block text-sm font-semibold text-deep">{o.label}</span>
-              {o.description && <span className="mt-0.5 block text-sm text-forest/80">{o.description}</span>}
+              {o.description && <span className="mt-0.5 block text-sm text-muted">{o.description}</span>}
             </span>
           </label>
         ))}

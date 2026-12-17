@@ -2,9 +2,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 
 export function inputClasses({ error = false, hasAdornment = false, className = "" } = {}) {
-  return `w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-deep transition placeholder:text-forest/55 focus:border-deep ${
+  return `w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-deep transition placeholder:text-muted focus:border-brand ${
     hasAdornment ? "pr-14" : ""
-  } ${error ? "border-red-700" : "border-forest/25"} ${className}`;
+  } ${error ? "border-red-700" : "border-sage"} ${className}`;
 }
 
 /** Labelled text input with hint, error and an optional right-hand adornment (units, show/hide). */
@@ -24,7 +24,7 @@ export default function Field({ label, hint, error, adornment, className = "", .
           className={inputClasses({ error: Boolean(error), hasAdornment: Boolean(adornment) })}
           {...inputProps}
         />
-        {adornment && <div className="absolute inset-y-0 right-3 flex items-center text-sm text-forest/80">{adornment}</div>}
+        {adornment && <div className="absolute inset-y-0 right-1.5 flex items-center text-sm text-forest/80">{adornment}</div>}
       </div>
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700">
@@ -86,7 +86,7 @@ export function PasswordField(props) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className="rounded-md p-1 text-forest hover:bg-forest/10"
+          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-forest hover:bg-forest/10"
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
         </button>
