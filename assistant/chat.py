@@ -83,17 +83,29 @@ def build_user_context(user):
 
 
 
-def generate_assistant_reply(user, history, message):
-    """Generate a nutrition assistant reply using Google Gemini."""
-    if settings.AI_PROVIDER != "gemini" or not settings.GEMINI_API_KEY:
-        raise RuntimeError(
-            "The nutrition assistant is not configured. "
-            "Add GEMINI_API_KEY to backend/.env."
-        )
 
+def generate_assistant_reply(user, history, message):
+    """Generate a nutrition assistant reply using the selected AI provider."""
     import json
-    from google import genai
-    from google.genai import types
+
+    provider = settings.AI_PROVIDER.strip().lower()
+
+    if provider == "gemini":
+        if not settings.GEMINI_API_KEY:
+            raise RuntimeError(
+                "Gemini is not configured. Check GEMINI_API_KEY in Render."
+            )
+
+    elif provider == "groq":
+        if not settings.GROQ_API_KEY:
+            raise RuntimeError(
+                "Groq is not configured. Check GROQ_API_KEY in Render."
+            )
+
+    else:
+        raise RuntimeError(
+            "Unsupported AI provider. Choose gemini or groq."
+        )
 
     context = build_user_context(user)
 
@@ -113,44 +125,103 @@ def generate_assistant_reply(user, history, message):
         + json.dumps(context, ensure_ascii=False)
     )
 
-    contents = []
+    if provider == "groq":
+        from groq import Groq
 
-    for item in history:
-        role = "model" if item["role"] == "assistant" else "user"
+        messages = [
+            {
+                "role": "system",
+                "content": system,
+            }
+        ]
+
+        for item in history:
+            role = (
+                "assistant"
+                if item["role"] == "assistant"
+                else "user"
+            )
+
+            messages.append({
+                "role": role,
+                "content": item["content"],
+            })
+
+        messages.append({
+            "role": "user",
+            "content": message,
+        })
+
+        client = Groq(
+            api_key=settings.GROQ_API_KEY,
+            timeout=60.0,
+            max_retries=0,
+        )
+
+        response = client.chat.completions.create(
+            model=settings.GROQ_ASSISTANT_MODEL,
+            messages=messages,
+            temperature=0.3,
+            max_completion_tokens=900,
+        )
+
+        answer = (
+            response.choices[0].message.content or ""
+        ).strip()
+
+    else:
+        from google import genai
+        from google.genai import types
+
+        contents = []
+
+        for item in history:
+            role = (
+                "model"
+                if item["role"] == "assistant"
+                else "user"
+            )
+
+            contents.append(
+                types.Content(
+                    role=role,
+                    parts=[
+                        types.Part.from_text(text=item["content"])
+                    ],
+                )
+            )
 
         contents.append(
             types.Content(
-                role=role,
+                role="user",
                 parts=[
-                    types.Part.from_text(text=item["content"])
+                    types.Part.from_text(text=message)
                 ],
             )
         )
 
-    contents.append(
-        types.Content(
-            role="user",
-            parts=[types.Part.from_text(text=message)],
-        )
-    )
+        with genai.Client(
+            api_key=settings.GEMINI_API_KEY
+        ) as client:
+            response = client.models.generate_content(
+                model=settings.GEMINI_ASSISTANT_MODEL,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system,
+                    max_output_tokens=900,
+                    temperature=0.3,
+                ),
+            )
 
-    with genai.Client(api_key=settings.GEMINI_API_KEY) as client:
-        response = client.models.generate_content(
-            model=settings.GEMINI_ASSISTANT_MODEL,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                max_output_tokens=900,
-                temperature=0.3,
-            ),
-        )
-
-    answer = (response.text or "").strip()
+        answer = (response.text or "").strip()
 
     if not answer:
-        raise RuntimeError("The assistant returned an empty response.")
+        raise RuntimeError(
+            "The assistant returned an empty response."
+        )
 
     return answer[:12000]
+
 
 
 

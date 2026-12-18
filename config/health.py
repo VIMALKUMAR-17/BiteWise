@@ -37,7 +37,13 @@ def health(request):
     services = {
         "ai_provider": provider,
         "scanner_configured": scanner_configured,
-        "assistant_configured": bool(settings.GEMINI_API_KEY),
+               "assistant_configured": (
+            bool(settings.GEMINI_API_KEY)
+            if provider == "gemini"
+            else bool(settings.GROQ_API_KEY)
+            if provider == "groq"
+            else False
+        ),
         "usda_configured": bool(settings.USDA_API_KEY),
     }
 
