@@ -874,12 +874,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-                <Link
-                  to="/status"
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-sage bg-ivory px-5 py-2.5 text-sm font-semibold text-deep transition hover:border-brand"
-                >
-                  System status
-                </Link>
+                
                 <Link
                   to="/register"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-deep"
@@ -1012,11 +1007,7 @@ export default function LandingPage() {
                     Log in
                   </Link>
                 </li>
-                <li>
-                  <Link to="/status" className="hover:text-brand">
-                    System status
-                  </Link>
-                </li>
+                
               </ul>
             </div>
           </div>

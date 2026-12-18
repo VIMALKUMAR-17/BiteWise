@@ -21,6 +21,7 @@ const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
 export default function ScannerPage() {
   const inputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -158,30 +159,50 @@ export default function ScannerPage() {
                 </span>
               </button>
             )}
-
             <input
               ref={inputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              capture="environment"
               className="hidden"
               onChange={(e) => chooseFile(e.target.files?.[0])}
             />
-
-            <div className="mt-4 flex flex-wrap gap-3">
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                chooseFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Button
+                type="button"
                 variant="secondary"
                 onClick={() => inputRef.current?.click()}
-                className="min-h-[44px]"
+                className="min-h-[44px] w-full justify-center"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 {file ? "Change photo" : "Browse files"}
               </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => cameraInputRef.current?.click()}
+                className="min-h-[44px] w-full justify-center"
+              >
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                Scan with Camera
+              </Button>
+
               <Button
                 type="submit"
                 disabled={!file || loading}
                 loading={loading}
-                className="min-h-[44px] flex-1"
+                className="col-span-2 min-h-[44px] w-full justify-center sm:col-span-1"
               >
                 {loading ? (
                   "Analyzing meal…"
@@ -192,7 +213,7 @@ export default function ScannerPage() {
                   </>
                 )}
               </Button>
-            </div>
+              </div>
           </SurfaceCard>
 
           <SurfaceCard className="sm:p-7">

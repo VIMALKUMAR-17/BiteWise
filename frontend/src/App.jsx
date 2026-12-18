@@ -10,7 +10,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
-import StatusPage from "./pages/StatusPage";
+
 
 // Load feature pages only when needed.
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -22,7 +22,7 @@ const AssistantPage = lazy(() => import("./pages/AssistantPage"));
 
 const ROUTE_TITLES = {
   "/": "BiteWise · Snap • Track • Thrive",
-  "/status": "System Status · BiteWise",
+  
   "/login": "Log In · BiteWise",
   "/register": "Create Account · BiteWise",
   "/onboarding": "Set Up Your Profile · BiteWise",
@@ -51,7 +51,7 @@ export default function App() {
         {/* Public landing page */}
         <Route path="/" element={<LandingPage />} />
 
-        <Route path="/status" element={<StatusPage />} />
+        
 
         {/* Login and registration */}
         <Route element={<PublicOnly><AuthLayout /></PublicOnly>}>
